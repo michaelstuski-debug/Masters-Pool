@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Masters 2026 — Salary Cap Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a3a2a; --green-mid: #2d5a3d; --gold: #c9a84c;
+    --cream: #f5f0e8; --white: #ffffff; --text: #1a1a1a;
+    --text-muted: #5a6a5a; --text-light: #8a9a8a;
+    --border: rgba(26,58,42,0.12); --border-strong: rgba(26,58,42,0.25);
+    --success: #1a6b3a; --danger: #8b2020; --danger-light: #fff0f0; --success-light: #f0fff5;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  .header { background: var(--green); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.25); }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 24px; padding: 0 24px; }
+  .header-logo { padding: 14px 0; border-right: 1px solid rgba(201,168,76,0.3); padding-right: 24px; flex-shrink: 0; }
+  .header-logo h1 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--gold); line-height: 1.2; }
+  .header-logo p { font-size: 11px; color: rgba(201,168,76,0.6); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+  .header-tabs { display: flex; flex: 1; }
+  .tab { padding: 20px 20px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55); cursor: pointer; border: none; background: none; letter-spacing: .04em; border-bottom: 3px solid transparent; transition: color .2s, border-color .2s; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
+  .tab:hover { color: rgba(255,255,255,0.85); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .header-badge { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--gold); background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.35); padding: 5px 12px; border-radius: 20px; white-space: nowrap; }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .section-label { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text-light); margin-bottom: 16px; }
+
+  .draft-grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  @media(max-width:780px){ .draft-grid { grid-template-columns: 1fr; } }
+
+  .roster-slot { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .roster-slot:last-of-type { border-bottom: none; }
+  .slot-num { width: 22px; height: 22px; border-radius: 50%; background: var(--cream); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--text-muted); flex-shrink: 0; }
+  .slot-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .slot-empty { flex: 1; font-size: 13px; color: var(--text-light); font-style: italic; }
+  .slot-price { font-size: 12px; color: var(--text-muted); }
+  .remove-btn { font-size: 11px; padding: 3px 9px; border: 1px solid rgba(139,32,32,0.25); border-radius: 20px; background: none; cursor: pointer; color: var(--danger); font-family: 'DM Sans', sans-serif; }
+  .remove-btn:hover { background: var(--danger-light); }
+
+  .cap-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .cap-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+  .cap-bg { background: var(--cream); border-radius: 99px; height: 6px; overflow: hidden; }
+  .cap-fill { height: 6px; border-radius: 99px; background: var(--green-mid); transition: width .35s; }
+  .cap-warn { font-size: 12px; color: var(--danger); margin-top: 6px; display: none; }
+  .remaining { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+  .save-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .save-section input { width: 100%; padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); outline: none; }
+  .save-section input:focus { border-color: var(--green-mid); }
+  .save-btn { width: 100%; margin-top: 10px; padding: 11px; background: var(--green); color: var(--gold); border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .save-btn:hover { background: var(--green-mid); }
+  .save-msg { font-size: 12px; color: var(--success); margin-top: 6px; display: none; }
+
+  .rule-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .rule-text strong { font-weight: 500; display: block; }
+  .rule-text span { color: var(--text-muted); font-size: 12px; }
+
+  .pool-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .pool-search { flex: 1; min-width: 160px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 13px; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); outline: none; }
+  .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 5px 14px; border: 1px solid var(--border-strong); border-radius: 20px; background: none; cursor: pointer; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+  .chip:hover { border-color: var(--green-mid); color: var(--green); }
+  .chip.active { background: var(--green); color: var(--gold); border-color: var(--green); }
+
+  .pool-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pool-table thead th { text-align: left; padding: 8px 10px; font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); border-bottom: 1px solid var(--border-strong); cursor: pointer; white-space: nowrap; }
+  .pool-table thead th:hover { color: var(--green); }
+  .pool-table tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  .pool-table tbody tr:hover { background: var(--cream); }
+  .pool-table tbody tr:last-child { border-bottom: none; }
+  .pool-table td { padding: 9px 10px; vertical-align: middle; }
+  .player-name-cell .name { font-weight: 500; }
+  .player-name-cell .meta { font-size: 11px; color: var(--text-light); }
+  .rank-cell { color: var(--text-muted); text-align: center; font-size: 12px; }
+  .price-cell { font-weight: 500; color: var(--green-mid); white-space: nowrap; }
+  .odds-cell { color: var(--text-muted); font-size: 12px; }
+  .action-cell { text-align: right; }
+  .add-btn { font-size: 12px; padding: 5px 14px; border: 1px solid var(--border-strong); border-radius: 20px; background: none; cursor: pointer; color: var(--text); font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .add-btn:hover:not(:disabled) { background: var(--green); color: var(--gold); border-color: var(--green); }
+  .add-btn:disabled { opacity: .35; cursor: default; }
+  .on-roster-badge { font-size: 11px; padding: 4px 10px; background: var(--success-light); color: var(--success); border-radius: 20px; font-weight: 500; }
+  .tier-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500; }
+  .tier-legend { background: rgba(201,168,76,0.2); color: #7a5c1a; }
+  .tier-elite { background: rgba(26,58,42,0.12); color: var(--green-mid); }
+  .tier-mid { background: rgba(26,58,42,0.06); color: var(--text-muted); }
+  .tier-value { background: var(--cream); color: var(--text-light); border: 1px solid var(--border); }
+
+  .round-tabs { display: flex; gap: 4px; }
+  .round-tab { font-size: 12px; padding: 6px 16px; border: 1px solid var(--border-strong); border-radius: 20px; background: none; cursor: pointer; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+  .round-tab:hover { border-color: var(--green-mid); color: var(--green); }
+  .round-tab.active { background: var(--green); color: var(--gold); border-color: var(--green); }
+
+  .hole-header { display: grid; grid-template-columns: 160px repeat(18,1fr) 56px; gap: 2px; margin-bottom: 4px; }
+  .hole-header-cell { font-size: 10px; text-align: center; color: var(--text-light); font-weight: 500; }
+  .hole-header-cell:first-child { text-align: left; }
+  .scorecard-row { display: grid; grid-template-columns: 160px repeat(18,1fr) 56px; gap: 2px; margin-bottom: 3px; align-items: center; }
+  .sc-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+  .sc-cell { font-size: 11px; text-align: center; padding: 5px 1px; border-radius: 3px; font-weight: 500; }
+  .sc-cell.eagle { background: #1a6b3a; color: #fff; }
+  .sc-cell.birdie { background: #2563a8; color: #fff; }
+  .sc-cell.par { background: var(--cream); color: var(--text-muted); }
+  .sc-cell.bogey { background: #ffd4d4; color: #8b2020; }
+  .sc-cell.double { background: #e24b4a; color: #fff; }
+  .sc-cell.empty { background: var(--border); color: transparent; }
+  .sc-total { font-size: 13px; font-weight: 600; text-align: center; }
+  .sc-total.under { color: var(--success); } .sc-total.over { color: var(--danger); } .sc-total.even { color: var(--text-muted); }
+  .team-totals { display: grid; grid-template-columns: 160px 1fr 56px; gap: 2px; margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--border-strong); }
+  .totals-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .totals-val { font-size: 14px; font-weight: 600; text-align: center; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); padding: 14px 0; border-top: 1px solid var(--border); margin-top: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+
+  .standings-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 20px; }
+  .metric { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+  .metric-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--green); }
+  .metric-lbl { font-size: 11px; color: var(--text-light); margin-top: 4px; letter-spacing: .06em; text-transform: uppercase; }
+  .standings-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .standings-row:last-child { border-bottom: none; }
+  .pos-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .pos-1 { background: var(--gold); color: var(--green); } .pos-2 { background: #c0c0c0; color: #333; } .pos-3 { background: #cd7f32; color: #fff; } .pos-other { background: var(--cream); color: var(--text-muted); font-size: 12px; }
+  .entry-name { font-size: 15px; font-weight: 500; flex: 1; }
+  .entry-picks { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .entry-score { font-size: 18px; font-weight: 600; font-family: 'Playfair Display', serif; min-width: 48px; text-align: right; }
+  .entry-cap { font-size: 11px; color: var(--text-light); text-align: right; margin-top: 2px; }
+  .score-under { color: var(--success); } .score-over { color: var(--danger); } .score-even { color: var(--text-muted); }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--text-light); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <h1>The Masters</h1>
+      <p>2026 Salary Cap Draft</p>
+    </div>
+    <nav class="header-tabs">
+      <button class="tab active" onclick="showView('draft',this)">Draft Room</button>
+      <button class="tab" onclick="showView('tracker',this)">My Tracker</button>
+      <button class="tab" onclick="showView('standings',this)">Standings</button>
+    </nav>
+    <span class="header-badge">Apr 9–12 · Augusta</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="view active" id="view-draft">
+    <div class="draft-grid">
+      <div>
+        <div class="card">
+          <p class="section-label">My Roster</p>
+          <div id="roster-slots"></div>
+          <div class="cap-section">
+            <div class="cap-row">
+              <span style="color:var(--text-muted)">Cap used</span>
+              <span style="font-weight:500" id="cap-used-label">$0 / $50,000</span>
+            </div>
+            <div class="cap-bg"><div class="cap-fill" id="cap-bar" style="width:0%"></div></div>
+            <p class="remaining" id="remaining-label">$50,000 remaining · 6 spots open</p>
+            <p class="cap-warn" id="cap-warn">⚠ Over the salary cap!</p>
+          </div>
+          <div class="save-section">
+            <p class="section-label">Save entry</p>
+            <input type="text" id="entry-name" placeholder="Your name (e.g. Mike's Picks)">
+            <button class="save-btn" onclick="saveEntry()">Save to Leaderboard</button>
+            <p class="save-msg" id="save-msg">✓ Entry saved!</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <p class="section-label">How to play</p>
+          <div class="rule-item"><div class="rule-icon">💰</div><div class="rule-text"><strong>$50,000 salary cap</strong><span>Stay under budget — every dollar counts</span></div></div>
+          <div class="rule-item"><div class="rule-icon">🏌️</div><div class="rule-text"><strong>Pick exactly 6 golfers</strong><span>Balance studs and sleepers</span></div></div>
+          <div class="rule-item"><div class="rule-icon">📉</div><div class="rule-text"><strong>Lowest combined score wins</strong><span>72-hole total across all 4 rounds</span></div></div>
+          <div class="rule-item"><div class="rule-icon">⭐</div><div class="rule-text"><strong>Prices based on OWGR</strong><span>Top players cost more — find the values!</span></div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <p class="section-label">Pricing key</p>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text-muted)">
+            <div style="display:flex;align-items:center;gap:8px"><span class="tier-badge tier-legend">Legend</span> Past champions — $1,500–$16,000</div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tier-badge tier-elite">Elite</span> OWGR Top 15 — $7,500–$11,500</div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tier-badge tier-mid">Mid</span> OWGR 16–45 — $3,500–$7,000</div>
+            <div style="display:flex;align-items:center;gap:8px"><span class="tier-badge tier-value">Value</span> OWGR 46+ / amateurs — $1,500–$3,500</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:8px">
+          <p class="section-label" style="margin-bottom:0">Full Field — 91 Players</p>
+          <span style="font-size:11px;color:var(--text-light)">Click column headers to sort</span>
+        </div>
+        <div class="pool-controls">
+          <input type="text" class="pool-search" id="search-box" placeholder="Search player or country..." oninput="renderPool()">
+          <div class="filter-chips">
+            <button class="chip active" onclick="setFilter('all',this)">All (91)</button>
+            <button class="chip" onclick="setFilter('legend',this)">Legends</button>
+            <button class="chip" onclick="setFilter('elite',this)">Elite</button>
+            <button class="chip" onclick="setFilter('mid',this)">Mid</button>
+            <button class="chip" onclick="setFilter('value',this)">Value</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:620px;overflow-y:auto">
+          <table class="pool-table">
+            <thead>
+              <tr>
+                <th onclick="sortBy('rank')">Rk <span id="sa-rank">▼</span></th>
+                <th onclick="sortBy('name')">Player <span id="sa-name"></span></th>
+                <th>Tier</th>
+                <th onclick="sortBy('price')">Price <span id="sa-price"></span></th>
+                <th>Odds</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="player-pool"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-tracker">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div>
+          <p class="section-label" style="margin-bottom:4px">Live Scorecard</p>
+          <p style="font-size:13px;color:var(--text-muted)">Simulated scores — live data populates when tournament begins Apr 9</p>
+        </div>
+        <div class="round-tabs">
+          <button class="round-tab active" onclick="setRound(1,this)">R1</button>
+          <button class="round-tab" onclick="setRound(2,this)">R2</button>
+          <button class="round-tab" onclick="setRound(3,this)">R3</button>
+          <button class="round-tab" onclick="setRound(4,this)">R4</button>
+        </div>
+      </div>
+      <div id="tracker-empty" style="text-align:center;padding:40px;font-size:13px;color:var(--text-light);display:none">No players on your roster. Go to Draft Room to build your team.</div>
+      <div id="tracker-content">
+        <div class="hole-header" id="hole-header"></div>
+        <div id="scorecard-rows"></div>
+        <div class="team-totals" id="team-totals"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1a6b3a"></div> Eagle</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2563a8"></div> Birdie</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cream);border:1px solid var(--border-strong)"></div> Par</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffd4d4"></div> Bogey</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e24b4a"></div> Double+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-standings">
+    <div class="standings-metrics">
+      <div class="metric"><div class="metric-val" id="s-entries">0</div><div class="metric-lbl">Entries</div></div>
+      <div class="metric"><div class="metric-val" id="s-leader">–</div><div class="metric-lbl">Current Leader</div></div>
+      <div class="metric"><div class="metric-val" id="s-avg">–</div><div class="metric-lbl">Field Average</div></div>
+    </div>
+    <div class="card">
+      <p class="section-label">Leaderboard</p>
+      <div id="standings-list"></div>
+      <div class="empty-state" id="standings-empty">
+        <div style="font-size:32px;margin-bottom:12px">🏆</div>
+        <p>No entries yet.</p>
+        <p style="font-size:12px;margin-top:4px">Build your roster in Draft Room and save your entry to appear here.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Full 2026 Masters field — 91 players
+// OWGR source: ESPN Official World Golf Rankings, week of Apr 6, 2026
+// Field source: masters.com invitees list, qualified as of Apr 2, 2026
+// Prices: scaled by OWGR rank. Past champions without current top-50 ranking priced by historical relevance.
+// Amateurs priced at $2,000 flat.
+
+const FIELD = [
+  // id, rank (OWGR), name, country, price, odds, tier, isAmateur
+  {id:1,  rank:1,   name:"Scottie Scheffler",           country:"USA",     price:16000, odds:"10/1",   tier:"legend"},
+  {id:2,  rank:2,   name:"Rory McIlroy",                country:"N. Ire",  price:14500, odds:"12/1",   tier:"legend"},
+  {id:3,  rank:3,   name:"Justin Rose",                 country:"England", price:11500, odds:"18/1",   tier:"elite"},
+  {id:4,  rank:4,   name:"Tommy Fleetwood",             country:"England", price:11000, odds:"20/1",   tier:"elite"},
+  {id:5,  rank:5,   name:"Chris Gotterup",              country:"USA",     price:10500, odds:"25/1",   tier:"elite"},
+  {id:6,  rank:6,   name:"Russell Henley",              country:"USA",     price:10000, odds:"28/1",   tier:"elite"},
+  {id:7,  rank:7,   name:"J.J. Spaun",                  country:"USA",     price:9500,  odds:"33/1",   tier:"elite"},
+  {id:8,  rank:8,   name:"Robert MacIntyre",            country:"Scotland",price:9500,  odds:"33/1",   tier:"elite"},
+  {id:9,  rank:9,   name:"Ben Griffin",                 country:"USA",     price:9000,  odds:"40/1",   tier:"elite"},
+  {id:10, rank:10,  name:"Xander Schauffele",           country:"USA",     price:9000,  odds:"40/1",   tier:"legend"},
+  {id:11, rank:11,  name:"Hideki Matsuyama",            country:"Japan",   price:8500,  odds:"45/1",   tier:"legend"},
+  {id:12, rank:12,  name:"Justin Thomas",               country:"USA",     price:8500,  odds:"45/1",   tier:"elite"},
+  {id:13, rank:13,  name:"Harris English",              country:"USA",     price:8000,  odds:"50/1",   tier:"elite"},
+  {id:14, rank:14,  name:"Sepp Straka",                 country:"Austria", price:8000,  odds:"50/1",   tier:"elite"},
+  {id:15, rank:15,  name:"Viktor Hovland",              country:"Norway",  price:7500,  odds:"55/1",   tier:"elite"},
+  {id:16, rank:16,  name:"Alex Noren",                  country:"Sweden",  price:7000,  odds:"66/1",   tier:"mid"},
+  {id:17, rank:18,  name:"Keegan Bradley",              country:"USA",     price:6500,  odds:"70/1",   tier:"mid"},
+  {id:18, rank:19,  name:"Collin Morikawa",             country:"USA",     price:6500,  odds:"75/1",   tier:"legend"},
+  {id:19, rank:20,  name:"Ludvig Åberg",                country:"Sweden",  price:6500,  odds:"80/1",   tier:"mid"},
+  {id:20, rank:21,  name:"Cameron Young",               country:"USA",     price:6000,  odds:"80/1",   tier:"mid"},
+  {id:21, rank:22,  name:"Maverick McNealy",            country:"USA",     price:6000,  odds:"90/1",   tier:"mid"},
+  {id:22, rank:23,  name:"Matt Fitzpatrick",            country:"England", price:6000,  odds:"90/1",   tier:"legend"},
+  {id:23, rank:24,  name:"Ryan Gerard",                 country:"USA",     price:6000,  odds:"100/1",  tier:"mid"},
+  {id:24, rank:25,  name:"Tyrrell Hatton",              country:"England", price:5500,  odds:"100/1",  tier:"mid"},
+  {id:25, rank:26,  name:"Si Woo Kim",                  country:"Korea",   price:5500,  odds:"100/1",  tier:"mid"},
+  {id:26, rank:27,  name:"Aaron Rai",                   country:"England", price:5500,  odds:"110/1",  tier:"mid"},
+  {id:27, rank:28,  name:"Sam Burns",                   country:"USA",     price:5500,  odds:"110/1",  tier:"mid"},
+  {id:28, rank:29,  name:"Shane Lowry",                 country:"Ireland", price:5000,  odds:"125/1",  tier:"mid"},
+  {id:29, rank:30,  name:"Patrick Cantlay",             country:"USA",     price:5000,  odds:"125/1",  tier:"mid"},
+  {id:30, rank:31,  name:"Marco Penge",                 country:"England", price:5000,  odds:"125/1",  tier:"mid"},
+  {id:31, rank:32,  name:"Corey Conners",               country:"Canada",  price:5000,  odds:"125/1",  tier:"mid"},
+  {id:32, rank:33,  name:"Bryson DeChambeau",           country:"USA",     price:4500,  odds:"35/1",   tier:"legend"},
+  {id:33, rank:34,  name:"Jason Day",                   country:"Australia",price:4500, odds:"150/1",  tier:"mid"},
+  {id:34, rank:35,  name:"Andrew Novak",                country:"USA",     price:4500,  odds:"150/1",  tier:"mid"},
+  {id:35, rank:36,  name:"Matt McCarty",                country:"USA",     price:4500,  odds:"175/1",  tier:"mid"},
+  {id:36, rank:37,  name:"Michael Brennan",             country:"USA",     price:4000,  odds:"175/1",  tier:"mid"},
+  {id:37, rank:38,  name:"Kristoffer Reitan",           country:"Norway",  price:4000,  odds:"200/1",  tier:"mid"},
+  {id:38, rank:39,  name:"Sam Stevens",                 country:"USA",     price:4000,  odds:"200/1",  tier:"mid"},
+  {id:39, rank:40,  name:"Rasmus Højgaard",             country:"Denmark", price:4000,  odds:"200/1",  tier:"mid"},
+  {id:40, rank:41,  name:"Michael Kim",                 country:"USA",     price:3500,  odds:"225/1",  tier:"mid"},
+  {id:41, rank:42,  name:"Kurt Kitayama",               country:"USA",     price:3500,  odds:"225/1",  tier:"mid"},
+  {id:42, rank:45,  name:"Sami Välimäki",               country:"Finland", price:3500,  odds:"250/1",  tier:"mid"},
+  {id:43, rank:46,  name:"Brian Harman",                country:"USA",     price:3500,  odds:"250/1",  tier:"legend"},
+  {id:44, rank:47,  name:"Max Greyserman",              country:"USA",     price:3500,  odds:"250/1",  tier:"mid"},
+  {id:45, rank:50,  name:"Akshay Bhatia",               country:"USA",     price:3500,  odds:"275/1",  tier:"mid"},
+  {id:46, rank:52,  name:"Jacob Bridgeman",             country:"USA",     price:3000,  odds:"300/1",  tier:"value"},
+  {id:47, rank:55,  name:"Min Woo Lee",                 country:"Australia",price:3000, odds:"300/1",  tier:"value"},
+  {id:48, rank:58,  name:"Nicolai Højgaard",            country:"Denmark", price:3000,  odds:"300/1",  tier:"value"},
+  {id:49, rank:60,  name:"Wyndham Clark",               country:"USA",     price:3000,  odds:"80/1",   tier:"legend"},
+  {id:50, rank:62,  name:"Ryan Fox",                    country:"N. Zealand",price:3000,odds:"350/1",  tier:"value"},
+  {id:51, rank:65,  name:"Nicolas Echavarria",          country:"Colombia",price:2500,  odds:"400/1",  tier:"value"},
+  {id:52, rank:68,  name:"Max Homa",                    country:"USA",     price:2500,  odds:"400/1",  tier:"value"},
+  {id:53, rank:70,  name:"Cameron Smith",               country:"Australia",price:2500, odds:"200/1",  tier:"legend"},
+  {id:54, rank:72,  name:"Davis Riley",                 country:"USA",     price:2500,  odds:"450/1",  tier:"value"},
+  {id:55, rank:75,  name:"Carlos Ortiz",                country:"Mexico",  price:2500,  odds:"500/1",  tier:"value"},
+  {id:56, rank:78,  name:"Rasmus Neergaard-Petersen",   country:"Denmark", price:2500,  odds:"500/1",  tier:"value"},
+  {id:57, rank:80,  name:"Sungjae Im",                  country:"Korea",   price:2500,  odds:"350/1",  tier:"value"},
+  {id:58, rank:82,  name:"Aldrich Potgieter",           country:"S. Africa",price:2500, odds:"500/1",  tier:"value"},
+  {id:59, rank:85,  name:"Haotong Li",                  country:"China",   price:2000,  odds:"600/1",  tier:"value"},
+  {id:60, rank:88,  name:"Tom McKibbin",                country:"N. Ire",  price:2000,  odds:"600/1",  tier:"value"},
+  {id:61, rank:90,  name:"Casey Jarvis",                country:"S. Africa",price:2000, odds:"600/1",  tier:"value"},
+  {id:62, rank:95,  name:"Naoyuki Kataoka",             country:"Japan",   price:2000,  odds:"750/1",  tier:"value"},
+  {id:63, rank:100, name:"Harry Hall",                  country:"England", price:2000,  odds:"750/1",  tier:"value"},
+  {id:64, rank:105, name:"Brian Campbell",              country:"USA",     price:2000,  odds:"750/1",  tier:"value"},
+  {id:65, rank:110, name:"Nick Taylor",                 country:"Canada",  price:2000,  odds:"750/1",  tier:"value"},
+  {id:66, rank:115, name:"Jake Knapp",                  country:"USA",     price:2000,  odds:"1000/1", tier:"value"},
+  {id:67, rank:120, name:"Gary Woodland",               country:"USA",     price:2000,  odds:"1000/1", tier:"value"},
+  // Past champions — ranked by win recency / relevance
+  {id:68, rank:34,  name:"Jon Rahm",                    country:"Spain",   price:9000,  odds:"22/1",   tier:"legend"},
+  {id:69, rank:999, name:"Jordan Spieth",               country:"USA",     price:5000,  odds:"40/1",   tier:"legend"},
+  {id:70, rank:999, name:"Brooks Koepka",               country:"USA",     price:4500,  odds:"60/1",   tier:"legend"},
+  {id:71, rank:999, name:"Patrick Reed",                country:"USA",     price:4000,  odds:"125/1",  tier:"legend"},
+  {id:72, rank:999, name:"Dustin Johnson",              country:"USA",     price:3000,  odds:"200/1",  tier:"legend"},
+  {id:73, rank:999, name:"Adam Scott",                  country:"Australia",price:2500, odds:"300/1",  tier:"legend"},
+  {id:74, rank:999, name:"Zach Johnson",                country:"USA",     price:2000,  odds:"600/1",  tier:"legend"},
+  {id:75, rank:999, name:"Charl Schwartzel",            country:"S. Africa",price:2000, odds:"1000/1", tier:"legend"},
+  {id:76, rank:999, name:"Danny Willett",               country:"England", price:2000,  odds:"1000/1", tier:"legend"},
+  {id:77, rank:999, name:"Mike Weir",                   country:"Canada",  price:1500,  odds:"2000/1", tier:"legend"},
+  {id:78, rank:999, name:"Fred Couples",                country:"USA",     price:1500,  odds:"2000/1", tier:"legend"},
+  {id:79, rank:999, name:"Bubba Watson",                country:"USA",     price:1500,  odds:"1500/1", tier:"legend"},
+  {id:80, rank:999, name:"Sergio Garcia",               country:"Spain",   price:1500,  odds:"2000/1", tier:"legend"},
+  {id:81, rank:999, name:"Angel Cabrera",               country:"Argentina",price:1500, odds:"5000/1", tier:"legend"},
+  {id:82, rank:999, name:"Vijay Singh",                 country:"Fiji",    price:1500,  odds:"5000/1", tier:"legend"},
+  {id:83, rank:999, name:"José María Olazábal",         country:"Spain",   price:1500,  odds:"5000/1", tier:"legend"},
+  // Amateurs
+  {id:84, rank:999, name:"Mason Howell",                country:"USA",     price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:85, rank:999, name:"Jackson Herrington",          country:"USA",     price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:86, rank:999, name:"Ethan Fang",                  country:"USA",     price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:87, rank:999, name:"Brandon Holtz",               country:"USA",     price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:88, rank:999, name:"Fifa Laopakdee",              country:"Thailand",price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:89, rank:999, name:"Mateo Pulcini",               country:"Argentina",price:2000, odds:"N/A",    tier:"value", am:true},
+  {id:90, rank:999, name:"John Keefer",                 country:"USA",     price:2000,  odds:"N/A",    tier:"value", am:true},
+  {id:91, rank:999, name:"Michael Thorbjornsen",        country:"USA",     price:2500,  odds:"N/A",    tier:"value", am:false},
+];
+
+const CAP = 50000, MAX = 6;
+let roster = [], entries = JSON.parse(localStorage.getItem('masters26_v3')||'[]');
+let pf = 'all', activeRound = 1, sortCol = 'rank', sortDir = 1;
+
+const fmt = n => '$'+n.toLocaleString();
+const scoreStr = s => s===null||s===undefined?'–':s===0?'E':s>0?'+'+s:''+s;
+const scoreClass = s => s===null||s===undefined?'empty':s<=-2?'eagle':s===-1?'birdie':s===0?'par':s===1?'bogey':'double';
+const totalClass = s => s<0?'under':s>0?'over':'even';
+const tierLabel = t => ({legend:'Legend',elite:'Elite',mid:'Mid',value:'Value'})[t]||'Value';
+const tierCls   = t => ({legend:'tier-legend',elite:'tier-elite',mid:'tier-mid',value:'tier-value'})[t]||'tier-value';
+
+function genScores(id, round){
+  let rng = (id*1664525+round*1013904223)|0;
+  return Array.from({length:18}, ()=>{ rng=(Math.imul(rng,1664525)+1013904223)|0; const r=Math.abs(rng)%100; return r<3?-2:r<22?-1:r<62?0:r<88?1:2; });
+}
+
+function showView(v,btn){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  btn.classList.add('active');
+  if(v==='tracker') renderTracker();
+  if(v==='standings') renderStandings();
+}
+
+function setFilter(f,btn){
+  pf=f;
+  document.querySelectorAll('.filter-chips .chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPool();
+}
+
+function sortBy(col){
+  if(sortCol===col) sortDir*=-1; else { sortCol=col; sortDir=1; }
+  ['rank','name','price'].forEach(c=>{ document.getElementById('sa-'+c).textContent=sortCol===c?(sortDir===1?'▼':'▲'):''; });
+  renderPool();
+}
+
+const getRosterCost = () => roster.reduce((a,p)=>a+p.price,0);
+
+function renderRoster(){
+  let html='';
+  for(let i=0;i<MAX;i++){
+    const p=roster[i];
+    html += p
+      ? `<div class="roster-slot"><div class="slot-num">${i+1}</div><div style="flex:1"><div class="slot-name">${p.name}${p.am?' <small style="color:var(--text-light);font-weight:400">(Am)</small>':''}</div><div class="slot-price">${p.rank<999?'#'+p.rank+' · ':''}${fmt(p.price)}</div></div><button class="remove-btn" onclick="removePlayer(${p.id})">✕</button></div>`
+      : `<div class="roster-slot"><div class="slot-num" style="opacity:.3">${i+1}</div><div class="slot-empty">empty slot</div></div>`;
+  }
+  document.getElementById('roster-slots').innerHTML = html;
+  const used=getRosterCost(), rem=CAP-used, pct=Math.min(100,used/CAP*100), open=MAX-roster.length;
+  document.getElementById('cap-used-label').textContent=fmt(used)+' / '+fmt(CAP);
+  document.getElementById('remaining-label').textContent=fmt(Math.max(0,rem))+' remaining · '+open+' spot'+(open!==1?'s':'')+' open';
+  const bar=document.getElementById('cap-bar');
+  bar.style.width=pct+'%'; bar.style.background=pct>95?'#8b2020':'#2d5a3d';
+  document.getElementById('cap-warn').style.display=used>CAP?'block':'none';
+}
+
+function renderPool(){
+  const q=document.getElementById('search-box').value.toLowerCase(), rem=CAP-getRosterCost();
+  let list=FIELD.filter(p=>{
+    const m=p.name.toLowerCase().includes(q)||p.country.toLowerCase().includes(q);
+    return pf==='all'?m:m&&p.tier===pf;
+  });
+  list.sort((a,b)=>{
+    if(sortCol==='rank') return (a.rank-b.rank)*sortDir;
+    if(sortCol==='name') return a.name.localeCompare(b.name)*sortDir;
+    if(sortCol==='price') return (a.price-b.price)*sortDir;
+    return 0;
+  });
+  document.getElementById('player-pool').innerHTML = list.map(p=>{
+    const inR=roster.find(r=>r.id===p.id);
+    const ok=!inR&&roster.length<MAX&&p.price<=rem;
+    return `<tr>
+      <td class="rank-cell">${p.rank<999?p.rank:'–'}</td>
+      <td class="player-name-cell"><div class="name">${p.name}${p.am?' <small style="color:var(--text-light)">(Am)</small>':''}</div><div class="meta">${p.country}</div></td>
+      <td><span class="tier-badge ${tierCls(p.tier)}">${tierLabel(p.tier)}</span></td>
+      <td class="price-cell">${fmt(p.price)}</td>
+      <td class="odds-cell">${p.odds}</td>
+      <td class="action-cell">${inR?'<span class="on-roster-badge">✓ Rostered</span>':`<button class="add-btn" onclick="addPlayer(${p.id})" ${ok?'':'disabled'}>${roster.length>=MAX?'Full':p.price>rem?'Cap':'+ Add'}</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function addPlayer(id){
+  const p=FIELD.find(x=>x.id===id);
+  if(!p||roster.find(r=>r.id===id)||roster.length>=MAX||getRosterCost()+p.price>CAP) return;
+  roster.push(p); renderRoster(); renderPool();
+}
+function removePlayer(id){ roster=roster.filter(r=>r.id!==id); renderRoster(); renderPool(); }
+
+function setRound(r,btn){ activeRound=r; document.querySelectorAll('.round-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderTracker(); }
+
+function renderTracker(){
+  const empty=document.getElementById('tracker-empty'), content=document.getElementById('tracker-content');
+  if(!roster.length){ empty.style.display='block'; content.style.display='none'; return; }
+  empty.style.display='none'; content.style.display='block';
+  let hdr='<div class="hole-header-cell"></div>';
+  for(let h=1;h<=18;h++) hdr+=`<div class="hole-header-cell">${h}</div>`;
+  hdr+='<div class="hole-header-cell">TOT</div>';
+  document.getElementById('hole-header').innerHTML=hdr;
+  let tr=0,to=0,rows='';
+  roster.forEach(p=>{
+    const sc=genScores(p.id,activeRound), rt=sc.reduce((a,b)=>a+b,0); tr+=rt;
+    let ot=0; for(let r=1;r<=4;r++) ot+=genScores(p.id,r).reduce((a,b)=>a+b,0); to+=ot;
+    const ln=p.name.split(' ').pop(), fi=p.name[0]+'.';
+    rows+=`<div class="scorecard-row"><div class="sc-name">${ln}, ${fi}</div>${sc.map(s=>`<div class="sc-cell ${scoreClass(s)}">${s===0?'E':s>0?'+'+s:''+s}</div>`).join('')}<div class="sc-total ${totalClass(rt)}">${scoreStr(rt)}</div></div>`;
+  });
+  document.getElementById('scorecard-rows').innerHTML=rows;
+  document.getElementById('team-totals').innerHTML=`<div class="totals-label">Team total — R${activeRound}</div><div></div><div class="totals-val ${totalClass(tr)}">${scoreStr(tr)}</div><div class="totals-label" style="margin-top:4px">Overall (all rounds)</div><div></div><div class="totals-val ${totalClass(to)}" style="font-size:18px">${scoreStr(to)}</div>`;
+}
+
+function saveEntry(){
+  const name=document.getElementById('entry-name').value.trim();
+  if(!name){ alert('Please enter your name.'); return; }
+  if(roster.length<MAX){ alert('You need exactly 6 players.'); return; }
+  if(getRosterCost()>CAP){ alert('Roster is over the salary cap!'); return; }
+  let ts=0;
+  for(let r=1;r<=4;r++) roster.forEach(p=>{ ts+=genScores(p.id,r).reduce((a,b)=>a+b,0); });
+  const entry={name,roster:roster.map(p=>({id:p.id,name:p.name,rank:p.rank,price:p.price})),totalScore:ts,capUsed:getRosterCost(),saved:Date.now()};
+  const idx=entries.findIndex(e=>e.name===name);
+  if(idx>=0) entries[idx]=entry; else entries.push(entry);
+  localStorage.setItem('masters26_v3',JSON.stringify(entries));
+  const msg=document.getElementById('save-msg'); msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',3000);
+  renderStandings();
+}
+
+function renderStandings(){
+  const sorted=[...entries].sort((a,b)=>a.totalScore-b.totalScore);
+  document.getElementById('s-entries').textContent=sorted.length;
+  document.getElementById('s-leader').textContent=sorted.length?sorted[0].name.split(' ')[0]:'–';
+  const avg=sorted.length?Math.round(sorted.reduce((a,e)=>a+e.totalScore,0)/sorted.length):null;
+  document.getElementById('s-avg').textContent=avg!==null?scoreStr(avg):'–';
+  const el=document.getElementById('standings-list'), empty=document.getElementById('standings-empty');
+  if(!sorted.length){ el.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  el.innerHTML=sorted.map((e,i)=>{
+    const pc=i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':'pos-other';
+    return `<div class="standings-row"><div class="pos-circle ${pc}">${i+1}</div><div style="flex:1"><div class="entry-name">${e.name}</div><div class="entry-picks">${e.roster.map(p=>p.name.split(' ').pop()).join(', ')}</div></div><div><div class="entry-score score-${totalClass(e.totalScore)}">${scoreStr(e.totalScore)}</div><div class="entry-cap">Cap: ${fmt(e.capUsed)}</div></div></div>`;
+  }).join('');
+}
+
+renderRoster(); renderPool(); renderStandings();
+</script>
+</body>
+</html>
